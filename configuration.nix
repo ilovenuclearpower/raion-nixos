@@ -14,7 +14,10 @@
   networking.hostId = "fe1daed0";
   hardware.xone.enable = true;
 
-  programs.gamescope.enable = true;
+  programs.gamescope = {
+    enable = true;
+    capSysNice = true;
+  };
 
   
   # Optional but recommended: enable ZFS services
@@ -42,7 +45,40 @@
   	enable = true;
 	remotePlay.openFirewall = true;
 	dedicatedServer.openFirewall = true;
-  gamescopeSession.enable = true;
+  package = pkgs.steam.override {
+      extraPkgs = pkgs': with pkgs'; [
+        xorg.libXcursor
+        xorg.libXi
+        xorg.libXinerama
+        xorg.libXScrnSaver
+        
+        # Vulkan
+        vulkan-loader
+
+        # Wayland Decorations
+        libdecor
+
+        # Common Dependencies
+        libpng
+        libpulseaudio
+        libvorbis
+        stdenv.cc.cc.lib
+        libkrb5
+        keyutils
+      ];
+    };
+  gamescopeSession = {
+    enable = true;
+    env = {
+      ENABLE_GAMESCOPE_WSI = "1";
+      DXVK_HDR = "1";
+    };
+    args = [
+      "--adaptive-=sync"
+      "--hdr-enabled"
+      "-e"
+    ];
+  };
   };
 
   services.xserver = { 
@@ -84,7 +120,9 @@
       rocmPackages.clr.icd
     ];
     extraPackages32 = with pkgs; [
+      driversi686Linux.amdvlk
       driversi686Linux.mesa
+
     ];
   };
   hardware.amdgpu.overdrive.enable = true;
@@ -117,6 +155,17 @@
   
   # System packages
   environment.systemPackages = with pkgs; [
+
+    ## Vulkan Support for GameScope
+    vulkan-tools
+    vulkan-loader
+    vulkan-validation-layers
+    mesa-demos
+    libdecor
+
+    ## Wayland packages
+    wayland
+    wayland-protocols
 
     # Web browser
     firefox

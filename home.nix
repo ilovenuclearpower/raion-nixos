@@ -125,31 +125,6 @@ in
     ];
   };
 
-  # Steam desktop mode launcher
-  xdg.desktopEntries.steam = {
-    name = "Steam";
-    genericName = "Game Launcher";
-    comment = "Launch Steam in desktop mode";
-    exec = "steam-desktop";
-    terminal = false;
-    icon = "steam";
-    type = "Application";
-    categories = [ "Game" "Network" ];
-  };
-
-  # Steam Big Picture mode launcher
-  xdg.desktopEntries.steam-bigpicture = {
-    name = "Steam Big Picture";
-    genericName = "Game Launcher";
-    comment = "Launch Steam in Big Picture mode on workspace 7";
-    exec = "steam-bigpicture";
-    terminal = false;
-    icon = "steam";
-    type = "Application";
-    categories = [ "Game" "Network" ];
-    startupNotify = true;
-  };
-
   # Default applications for file types
   xdg.mimeApps = {
     enable = true;
