@@ -288,6 +288,7 @@
             "javascript"
             "yaml"
             "toml"
+            "c_sharp"
           ];
         };
       };
@@ -304,7 +305,10 @@
       rainbow_parentheses-vim
       markdown-preview-nvim
       lsp-colors-nvim
-      
+
+      # Roslyn nvim plugin
+      roslyn-nvim
+
       # Nixvim plugin packages
       tokyonight-nvim
       lualine-nvim
