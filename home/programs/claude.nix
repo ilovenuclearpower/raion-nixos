@@ -110,6 +110,28 @@ let
         # Sensitive file reads
         "Read(.env)"
         "Read(.env.*)"
+
+        # Designer-owned Tamers corpus - READ-ONLY BY POLICY, copy-first always.
+        # The TrueNAS "fileshare" share is NFS-mounted here at ~/rocinante
+        # (192.168.4.89:/mnt/cant/fileshare); the designer's root files live in
+        # sirj/Tamers and the mount is rw. Deny the WHOLE tree, not just
+        # sirj/Tamers, so a remount or a new subdir cannot slip past.
+        # NOTE: Bash redirection is NOT covered by these rules - copy-first
+        # stays load-bearing regardless.
+        "Edit(//home/hik/rocinante/**)"
+        "Write(//home/hik/rocinante/**)"
+        "NotebookEdit(//home/hik/rocinante/**)"
+
+        # Same share if it is ever remounted via gvfs or a system mount point.
+        # gvfs rules are deliberately whole-tree: the gvfs dir name encodes how
+        # the share was discovered, so a share-specific rule silently misses a
+        # remount via the network browser.
+        "Edit(//run/user/1000/gvfs/**)"
+        "Write(//run/user/1000/gvfs/**)"
+        "NotebookEdit(//run/user/1000/gvfs/**)"
+        "Edit(//mnt/fileshare/**)"
+        "Write(//mnt/fileshare/**)"
+        "NotebookEdit(//mnt/fileshare/**)"
       ];
     };
 
