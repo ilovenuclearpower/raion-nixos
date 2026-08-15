@@ -1,6 +1,6 @@
-{ config, pkgs, inputs, ... }:
-let 
-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.system};
+{ config, pkgs, inputs, unstable, ... }:
+let
+  hyprland-pkgs = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
   nixpkgs.config.allowUnfree = true;
@@ -14,6 +14,8 @@ in
   ./home/programs/imagemagick.nix
   ./home/programs/calibre.nix
   ./home/programs/comfyui.nix
+  ./home/programs/claude.nix
+  ./home/programs/tmux.nix
   inputs.hyprcursor-phinger.homeManagerModules.hyprcursor-phinger
   ];
   # Home Manager needs a bit of information about you and the paths it should manage
@@ -26,9 +28,12 @@ in
 
   # Session variables for dark mode
   home.sessionVariables = {
+    XDG_DATA_DIRS = "/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share\${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}";
     # GTK applications
-    
-    
+
+    # Allow unfree packages in user shell (not inherited from NixOS config)
+    NIXPKGS_ALLOW_UNFREE = "1";
+
     # General dark mode preference
     COLOR_SCHEME = "dark";
     
@@ -180,12 +185,13 @@ in
     # Additional utilities
     neofetch
     tree
-    youtube-tui
     yt-dlp
     mpv
     home-manager
+    hyprland-pkgs.mesa
     (pkgs.callPackage ./packages/codecrafters {} )
     (pkgs.callPackage ./packages/stmps {} )
+
 
     # Icon themes for hyprpanel
     papirus-icon-theme      # Sharp, clean icons
@@ -194,6 +200,12 @@ in
     tela-icon-theme         # Modern geometric design
     nerd-fonts.iosevka
     discordo
+    inputs.dzr.packages.${pkgs.system}.dzr
+
+    google-chrome
+
+
+    # Roslyn C# LSP
 
 
     # Idle and screen lock management (compatible with SDDM)
@@ -374,6 +386,25 @@ in
     bashrcExtra = ''
       # Custom bash configuration
       export EDITOR=nvim
+
+      # Homelab credentials and endpoints.
+      #
+      # Deliberately NOT home.sessionVariables: anything declared there is
+      # written into a world-readable path in /nix/store, so a token set that
+      # way is readable by every user on the machine. These files live in
+      # ~/.config/homelab/ at mode 600 and are sourced at shell init instead.
+      #
+      # Consequence, and the reason it's done this way: rotating a token is
+      # editing one file. No rebuild, no sudo, works over a remote shell.
+      for _hl_env in "$HOME"/.config/homelab/*.env; do
+        [ -r "$_hl_env" ] && . "$_hl_env"
+      done
+      unset _hl_env
+
+      # Homelab API wrappers (pt, gt)
+      if [ -d "$HOME/projects/homelab/bin" ]; then
+        PATH="$HOME/projects/homelab/bin:$PATH"
+      fi
     '';
   };
 
@@ -398,10 +429,10 @@ in
           on-timeout = "hyprctl dispatch dpms off";
           on-resume = "hyprctl dispatch dpms on && brightnessctrl -r";
         }
-        {
-          timeout = 1800; # Almost an hour
-          on-timeout = "systemctl suspend";
-        }
+        #{
+        #  timeout = 1800;
+        #  on-timeout = "systemctl suspend";
+        #}
       ];
     };
   };
@@ -417,5 +448,45 @@ in
         no_fade_in = false;
       };
     };
+  };
+
+  # Create Unity Neovim wrapper script in ~/.local/bin for easy access
+  home.file.".local/bin/unity-nvim" = {
+    executable = true;
+    text = ''
+      #!/usr/bin/env bash
+
+      # Unity Neovim Wrapper Script
+      # This script launches Neovim with the user's nixvim configuration
+      # for use with Unity's external script editor
+
+      # Set environment variables for proper terminal operation
+      export TERM=''${TERM:-xterm-256color}
+      export COLORTERM=''${COLORTERM:-truecolor}
+
+      # Ensure we're using the user's shell environment
+      if [[ -f "$HOME/.bashrc" ]]; then
+          source "$HOME/.bashrc"
+      fi
+
+      if [[ -f "$HOME/.profile" ]]; then
+          source "$HOME/.profile"
+      fi
+
+      # Launch a terminal with Neovim
+      # Unity expects the editor to open in a new window
+      if command -v kitty >/dev/null 2>&1; then
+          exec kitty --title "Unity Neovim" nvim "$@"
+      elif command -v alacritty >/dev/null 2>&1; then
+          exec alacritty --title "Unity Neovim" -e nvim "$@"
+      elif command -v wezterm >/dev/null 2>&1; then
+          exec wezterm start --always-new-process -- nvim "$@"
+      elif command -v gnome-terminal >/dev/null 2>&1; then
+          exec gnome-terminal --title="Unity Neovim" -- nvim "$@"
+      else
+          # Fallback to nvim directly if no terminal emulator is found
+          exec nvim "$@"
+      fi
+    '';
   };
 }

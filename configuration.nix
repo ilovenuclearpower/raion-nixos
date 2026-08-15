@@ -16,7 +16,6 @@
 
   programs.gamescope = {
     enable = true;
-    capSysNice = true;
   };
 
   
@@ -44,6 +43,9 @@
   programs.steam = {
   	enable = true;
 	remotePlay.openFirewall = true;
+  extraCompatPackages = with pkgs; [
+      proton-ge-bin
+    ];
 	dedicatedServer.openFirewall = true;
   package = pkgs.steam.override {
       extraPkgs = pkgs': with pkgs'; [
@@ -107,20 +109,19 @@
 
   xdg.portal = {
   enable = true;
-  extraPortals = [ pkgs.xdg-desktop-portal-gtk  pkgs.xdg-desktop-portal-hyprland pkgs.xdg-desktop-portal-gtk];
+  extraPortals = [ pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gtk];
   };
 
   boot.initrd.kernelModules = ["amdgpu"]; 
   hardware.graphics = {
     enable = true; 
     enable32Bit = true;
+    package = pkgs.mesa;
+    package32 = pkgs.pkgsi686Linux.mesa;
     extraPackages = with pkgs; [
-      mesa
-      amdvlk
       rocmPackages.clr.icd
     ];
     extraPackages32 = with pkgs; [
-      driversi686Linux.amdvlk
       driversi686Linux.mesa
 
     ];
@@ -199,8 +200,15 @@
     # Filesystem utils
     gparted
 
+    # AppImage Runner
+    appimage-run
+
     # Games Development w/ Unity
     unityhub
+
+    # tailscale
+    tailscale
+
 
     # Unity Neovim wrapper script
     (pkgs.writeScriptBin "unity-nvim" ''
@@ -261,7 +269,7 @@
   users.users.hik = {
     isNormalUser = true;
     description = "hik";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "disk" ];
     packages = with pkgs; [];
   };
 
@@ -298,5 +306,11 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
+  # Disable all sleep/suspend/hibernate targets
+  systemd.targets.sleep.enable = false;
+  systemd.targets.suspend.enable = false;
+  systemd.targets.hibernate.enable = false;
+  systemd.targets.hybrid-sleep.enable = false;
+
   system.stateVersion = "25.05"; # Did you know that 'nixos-version --hash' shows the commit hash of this config?
 }

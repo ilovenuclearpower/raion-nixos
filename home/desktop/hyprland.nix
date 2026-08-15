@@ -1,12 +1,12 @@
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
   # Hyprland configuration
 
   wayland.windowManager.hyprland = {
     enable = true;
-    xwayland.enable = true;
-    
+    xwayland.enable = true;    
+    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     settings = {
       # Monitor configuration
       monitor = [
@@ -172,8 +172,8 @@
       
       # Mouse bindings
       bindm = [
-        "$mainMod, mouse:272, movewindow"
-        "$mainMod, mouse:273, resizewindow"
+        "$mainMod SHIFT, mouse:272, movewindow"
+        "$mainMod SHIFT, mouse:273, resizewindow"
       ];
     };
   };

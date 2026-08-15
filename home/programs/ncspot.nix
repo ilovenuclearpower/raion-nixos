@@ -1,7 +1,4 @@
-{ config, pkgs, inputs, ...}:
-let
-  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.system};
-in
+{ config, pkgs, unstable, ... }:
 {
   # Install ncspot from unstable
   home.packages = with pkgs; [

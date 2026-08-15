@@ -61,6 +61,7 @@ in
       programs.direnv = {
         enable = true;
         nix-direnv.enable = true;
+        config.whitelist.prefix = [ "/home/hik/projects" ];
       };
     };
     

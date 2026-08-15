@@ -301,6 +301,21 @@
     
     # Extra plugins - all the packages needed for nixvim plugins
     extraPlugins = with pkgs.vimPlugins; [
+      # direnv.nvim (synchronous env loading before LSP starts)
+      {
+        plugin = pkgs.vimUtils.buildVimPlugin {
+          pname = "direnv-nvim";
+          version = "2025-10-07";
+          src = pkgs.fetchFromGitHub {
+            owner = "actionshrimp";
+            repo = "direnv.nvim";
+            rev = "0d2edd378dbdf2c653869772d761ad914219ba9d";
+            hash = "sha256-p2im4nUV0n9HQsjCA9oGJvTADfKGlCEr/RYWGlUszuU=";
+          };
+        };
+        config = "lua require('direnv-nvim').setup({ type = 'buffer' })";
+      }
+
       # Custom plugins
       rainbow_parentheses-vim
       markdown-preview-nvim
@@ -340,7 +355,7 @@
       -- Rainbow parentheses configuration
       vim.g["rainbow#max_level"] = 16
       vim.g["rainbow#pairs"] = { { "(", ")" }, { "[", "]" } }
-      
+
       -- Disable Mason since we use Nix for LSP servers
       vim.g.lazyvim_picker = "fzf"
     '';
@@ -357,6 +372,7 @@
     yaml-language-server
     
     # Development tools
+    direnv
     ripgrep
     fd
     tree-sitter
