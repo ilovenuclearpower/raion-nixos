@@ -12,6 +12,7 @@ in
   ./home/development.nix
   ./home/theme.nix
   ./home/programs/imagemagick.nix
+  ./home/programs/html2png.nix
   ./home/programs/calibre.nix
   ./home/programs/comfyui.nix
   ./home/programs/claude.nix
