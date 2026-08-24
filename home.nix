@@ -409,6 +409,36 @@ in
     '';
   };
 
+  # Auto-mount removable media on insert. udisks2 + gvfs (configuration.nix)
+  # only make a device mountABLE and visible in Nautilus; udiskie is what
+  # actually triggers the mount when a stick is plugged in.
+  services.udiskie = {
+    enable = true;
+    tray = "auto";
+    automount = true;
+    notify = true;
+  };
+
+  # Polkit authentication agent for the Hyprland session.
+  # Defined by hand rather than added to home.packages: the binary lives in
+  # libexec/, not bin/, so it would never land on PATH, and the unit the
+  # package ships is not linked into the user session automatically.
+  systemd.user.services.hyprpolkitagent = {
+    Unit = {
+      Description = "Hyprland Polkit Authentication Agent";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      ConditionEnvironment = "WAYLAND_DISPLAY";
+    };
+    Service = {
+      ExecStart = "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent";
+      Slice = "session.slice";
+      TimeoutStopSec = "5sec";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   # Hypridle configuration for idle management
   services.hypridle = {
     enable = true;

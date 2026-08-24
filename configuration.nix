@@ -259,7 +259,21 @@
   };
   
   # Enable Polkit for authentication
+  # NOTE: this is only the polkit DAEMON. An authentication AGENT must also
+  # run inside the session or auth requests have nowhere to go; Hyprland
+  # ships no DE to provide one. See systemd.user.services.hyprpolkitagent
+  # in home.nix.
   security.polkit.enable = true;
+
+  # Removable media. Hyprland provides none of this, which is why USB
+  # sticks appeared in lsblk but never in Nautilus:
+  #   udisks2 - the D-Bus API that actually mounts removable devices
+  #   gvfs    - Nautilus's volume monitor; without it the sidebar cannot
+  #             enumerate devices at all
+  # Auto-mount-on-insert is a third piece, handled by udiskie in home.nix.
+  # Unrelated to /home/hik/rocinante, which is a kernel NFS mount.
+  services.udisks2.enable = true;
+  services.gvfs.enable = true;
 
   # Gotta have nerdfonts
   fonts.fontDir.enable = true;
@@ -301,7 +315,8 @@
     fsType = "nfs";
     options = [ "x-systemd.automount" "noauto" ];
   };
-  boot.supportedFilesystems = [ "nfs"  "zfs" ];
+  # exfat: Ventoy USB sticks. ntfs: the Windows install on nvme0n1.
+  boot.supportedFilesystems = [ "nfs"  "zfs"  "exfat"  "ntfs" ];
 
   
   # This value determines the NixOS release from which the default
