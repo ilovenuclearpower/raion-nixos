@@ -280,10 +280,14 @@
 
 
   ## Enable GameDrive Filesystem
+  ## 10TB WDC WD101EFBX, serial VH0T7V5M -> /dev/sda1, ext4, label "bulk".
+  ## Referenced by UUID rather than label so it stays correct if the label
+  ## is ever changed. Replaced the old 1TB nvme0n1 (label "data") on
+  ## 2026-08-23; that disk is now unmounted and free for Windows.
   fileSystems."/home/hik/data" = {
-    device = "/dev/disk/by-label/data";
+    device = "/dev/disk/by-uuid/fb0e3961-1e8a-4360-9e65-f77194201d42";
     fsType = "ext4";
-    options  = [ "defaults" ];
+    options  = [ "defaults" "nofail" ];
   };
 
   ## Enable NFS Share
