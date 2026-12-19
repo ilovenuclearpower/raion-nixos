@@ -81,8 +81,6 @@
       { mode = "v"; key = "<"; action = "<gv"; }
       { mode = "v"; key = ">"; action = ">gv"; }
       
-      # Lazy
-      { mode = "n"; key = "<leader>l"; action = "<cmd>Lazy<cr>"; options.desc = "Lazy"; }
       
       # New file
       { mode = "n"; key = "<leader>fn"; action = "<cmd>enew<cr>"; options.desc = "New File"; }
@@ -179,7 +177,8 @@
     # Plugins
     plugins = {
       # Core functionality
-      lazy.enable = true;
+      # lazy.nvim removed: with an empty spec its setup() resets the
+      # runtimepath and hides every plugin Nix installed.
       lazygit.enable = true;
       
       # UI enhancements
@@ -243,7 +242,6 @@
           sources = [
             { name = "nvim_lsp"; priority = 1000; }
             { name = "nvim_lsp_signature_help"; priority = 1000; }
-            { name = "crates"; priority = 800; }
             { name = "luasnip"; priority = 750; }
             { name = "buffer"; priority = 500; }
             { name = "path"; priority = 250; }
@@ -265,7 +263,6 @@
       crates = {
         enable = true;
         settings = {
-          completion.cmp.enabled = true;
           completion.crates.enabled = true;
           lsp.enabled = true;
           lsp.actions = true;
