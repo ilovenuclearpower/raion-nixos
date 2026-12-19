@@ -1,5 +1,10 @@
 { pkgs, ... }:
 {
+  # `neet`, the NeetCode practice harness, lives in a normal git checkout
+  # (you edit files and commit progress there), so it's on PATH rather than
+  # packaged into the read-only Nix store.
+  home.sessionPath = [ "$HOME/neetcode-250/bin" ];
+
   home.packages = with pkgs; [
     # Languages for the study plan: Rust, Python, Java, C++, Nix
     cargo
