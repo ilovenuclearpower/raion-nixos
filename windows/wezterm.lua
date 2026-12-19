@@ -64,10 +64,10 @@ local function exists(path)
   return false
 end
 
-local here = (debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])") or "")
+-- WezTerm's Lua has no `debug` library, so look in the two places the image can be:
 local candidates = {
-  here:gsub("windows[/\\]$", "") .. "wallpapers/terminal-bg.jpg",  -- running from the repo
-  wezterm.config_dir .. "/terminal-bg.jpg",                         -- copied next to .wezterm.lua
+  wezterm.config_dir .. "/terminal-bg.jpg",                                    -- copied next to .wezterm.lua
+  "\\\\wsl.localhost\\NixOS\\home\\hik\\raion-nixos\\wallpapers\\terminal-bg.jpg",  -- straight from the repo in WSL
 }
 local bg_image
 for _, path in ipairs(candidates) do
@@ -115,10 +115,10 @@ config.visual_bell = {
 config.audible_bell = "Disabled"
 
 -- ---------------------------------------------------------------- text
--- Iosevka Nerd Font if it's installed on Windows (theme.nix asks for it),
--- otherwise WezTerm's bundled JetBrains Mono. Nerd Font symbols are built in.
+-- WezTerm's bundled JetBrains Mono (Nerd Font symbols are built in). Install
+-- Iosevka Nerd Font on Windows and uncomment it below to match theme.nix.
 config.font = wezterm.font_with_fallback({
-  { family = "Iosevka Nerd Font Mono", weight = "Medium" },
+  -- { family = "Iosevka Nerd Font Mono", weight = "Medium" },  -- uncomment once installed on Windows
   "JetBrains Mono",
 })
 config.font_size = 12.5
