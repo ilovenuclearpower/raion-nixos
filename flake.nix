@@ -25,7 +25,8 @@
   };
 
   outputs = { self, nixpkgs, nixos-wsl, home-manager, ... }@inputs: {
-    nixosConfigurations.wsl = nixpkgs.lib.nixosSystem {
+    # Named after networking.hostName so a bare `nixos-rebuild switch` picks it.
+    nixosConfigurations.raion-wsl = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = { inherit inputs; };
       modules = [
