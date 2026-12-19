@@ -14,7 +14,7 @@
   };
 
   networking.hostName = "raion-wsl";
-  # time.timeZone = "America/New_York"; # set yours; WSL defaults to UTC
+  time.timeZone = "America/Los_Angeles";
 
   nixpkgs.config.allowUnfree = true; # codecrafters CLI is unfree
 
