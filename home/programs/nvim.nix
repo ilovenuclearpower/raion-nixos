@@ -3,7 +3,11 @@
   # Use nixvim for a declarative Neovim configuration
   programs.nixvim = {
     enable = true;
-    
+
+    # Build plugins from the system nixpkgs, so nvim and every plugin share
+    # one luajit (mixing two nixpkgs revisions breaks the build).
+    nixpkgs.useGlobalPackages = true;
+
     # Basic options
     opts = {
       number = true;
@@ -30,6 +34,7 @@
     globals.maplocalleader = "\\";  # Backslash as local leader
 
     # clipboard
+    # WSLg exposes a Wayland socket, so wl-copy reaches the Windows clipboard.
     clipboard = {
       providers.wl-copy.enable = true;
     };
@@ -39,11 +44,7 @@
       { mode = ["n" "x"]; key = "j"; action = "v:count == 0 ? 'gj' : 'j'"; options = { expr = true; silent = true; desc = "Down"; }; }
       { mode = ["n" "x"]; key = "k"; action = "v:count == 0 ? 'gk' : 'k'"; options = { expr = true; silent = true; desc = "Up"; }; }
       
-      # Move to window using the <ctrl> hjkl keys
-      { mode = "n"; key = "<C-h>"; action = "<C-w>h"; options.desc = "Go to left window"; }
-      { mode = "n"; key = "<C-j>"; action = "<C-w>j"; options.desc = "Go to lower window"; }
-      { mode = "n"; key = "<C-k>"; action = "<C-w>k"; options.desc = "Go to upper window"; }
-      { mode = "n"; key = "<C-l>"; action = "<C-w>l"; options.desc = "Go to right window"; }
+      # <C-h/j/k/l> window moves come from tmux-navigator (works across tmux panes too)
       
       # Resize window using <ctrl> arrow keys
       { mode = "n"; key = "<C-Up>"; action = "<cmd>resize +2<cr>"; options.desc = "Increase window height"; }
@@ -215,10 +216,13 @@
           pyright.enable = true;
           ts_ls.enable = true;
           yamlls.enable = true;
+          nixd.enable = true;
+          jdtls.enable = true;
         };
       };
 
       rustaceanvim.enable = true;
+      tmux-navigator.enable = true;
       
       # Completion
       cmp = {
@@ -288,6 +292,8 @@
             "javascript"
             "yaml"
             "toml"
+            "nix"
+            "java"
           ];
         };
       };
@@ -298,37 +304,12 @@
       lspkind.enable = true;
     };
     
-    # Extra plugins - all the packages needed for nixvim plugins
+    # Plugins nixvim has no module for. Plugins enabled under `plugins.*`
+    # bring their own packages, so they are not repeated here.
     extraPlugins = with pkgs.vimPlugins; [
-      # Custom plugins
       rainbow_parentheses-vim
       markdown-preview-nvim
       lsp-colors-nvim
-      
-      # Nixvim plugin packages
-      tokyonight-nvim
-      lualine-nvim
-      bufferline-nvim
-      which-key-nvim
-      neo-tree-nvim
-      gitsigns-nvim
-      fzf-lua
-      flash-nvim
-      nvim-lspconfig
-      nvim-cmp
-      cmp-nvim-lsp
-      cmp-buffer
-      cmp-path
-      luasnip
-      cmp_luasnip
-      nvim-treesitter
-      trouble-nvim
-      todo-comments-nvim
-      persistence-nvim
-      
-      # Dependencies
-      nui-nvim
-      plenary-nvim
     ];
     
     # Extra configuration for custom plugins

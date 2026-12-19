@@ -14,7 +14,7 @@ stdenv.mkDerivation rec {
     }.tar.gz";
     sha256 = "sha256-Wn1Riidy/U9DI/gLbqwzhgW4OuEBpQiVaEDSTDPQSM8=";
 };
-  nativeBuildInputs = lib.optional stdenv.isLinux autoPatchelfHook;
+  nativeBuildInputs = lib.optional stdenv.hostPlatform.isLinux autoPatchelfHook;
 
   sourceRoot = ".";
 

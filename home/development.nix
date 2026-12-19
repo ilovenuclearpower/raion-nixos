@@ -1,47 +1,43 @@
-{ config, pkgs, ... }: 
+{ pkgs, ... }:
 {
   home.packages = with pkgs; [
-    # Programming environments.
-    python3
-    nodejs
+    # Languages for the study plan: Rust, Python, Java, Nix
     cargo
     rustc
-    
-    # Development tools
+    clippy
+    rustfmt
+    rust-analyzer
+
+    (python3.withPackages (ps: with ps; [ pytest ipython ]))
+    pyright
+    ruff
+    black
+
+    jdk21
+    gradle
+    maven
+    jdt-language-server
+
+    nixd
+    nixfmt
+
+    nodejs
+    typescript
+    typescript-language-server
+    vscode-langservers-extracted
+    prettier
+    lua-language-server
+
+    # Tools
     curl
     wget
     unzip
     gzip
-    fzf
     fd
     ripgrep
-
-    # Language servers
-    rust-analyzer
-    pyright
-    nodePackages.typescript-language-server
-    nodePackages.vscode-langservers-extracted
-    nodePackages.typescript
-    lua-language-server
-
-
-    # Formatters/linters
-
-    nodePackages.prettier
-    black
-    rustfmt
-
-    # utilities
-
     gh
     jq
     yq
-    bat
     lazygit
-
-    # cloud tools
-    awscli2
-
   ];
-
 }

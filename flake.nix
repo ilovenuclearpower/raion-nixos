@@ -1,65 +1,53 @@
 {
-  description = "NixOS configuration with Hyprland and Home Manager";
+  description = "raion: terminal-only NixOS-WSL study environment (nvim + tmux)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    home-manager = {
-      url = "github:nix-community/home-manager/release-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    stylix = { url = "github:danth/stylix/release-25.05"; inputs.nixpkgs.follows = "nixpkgs"; };
-    nixvim = {
-      url = "github:nix-community/nixvim/nixos-25.05";
+
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
-    rose-pine-hyprcursor = { url = "github:ndom91/rose-pine-hyprcursor/v0.3.2"; };
-    hyprcursor-phinger.url = "github:jappie3/hyprcursor-phinger";
+
+    # No nixpkgs follows here: nixvim pins its own tested nixpkgs for plugins.
+    nixvim.url = "github:nix-community/nixvim/nixos-26.11";
+
+    # Only used to derive a colour palette from the wallpaper for nvim/tmux/bat/btop.
+    stylix = {
+      url = "github:nix-community/stylix/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, ... }@inputs: {
-    nixosConfigurations = {
-      nixos = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; unstable = import nixpkgs-unstable { system = "x86_64-linux"; config.allowUnfree = true; };};
-        modules = [
-          # Your existing configuration files
-          ./configuration.nix
-          ./hardware-configuration.nix
-          { nixpkgs.config.allowUnfree = true; }
+  outputs = { self, nixpkgs, nixos-wsl, home-manager, ... }@inputs: {
+    nixosConfigurations.wsl = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = { inherit inputs; };
+      modules = [
+        nixos-wsl.nixosModules.default
+        ./hosts/wsl.nix
 
-          # Enable flakes system-wide
-          ({ pkgs, ... }: {
-            nix = {
-              package = pkgs.nixVersions.stable;
-              extraOptions = ''
-                experimental-features = nix-command flakes
-              '';
-            };
-            
-            # Enable Hyprland (using nixpkgs version for now)
-            programs.hyprland = {
-              enable = true;
-              xwayland.enable = true;
-            };
-          })
-          
-          # Home Manager as NixOS module
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useUserPackages = true;
-            # Your actual username
-            home-manager.users.hik = import ./home.nix;
-	    # Backup file extension to stop rebuild conflicts
-	    home-manager.backupFileExtension = "backup";
-            
-            # Pass inputs to home-manager
-            home-manager.extraSpecialArgs = { inherit inputs; wallpaper = ./wallpapers/rainbowumbrella.png; };
-            
-            # Add nixvim module to home-manager
-            home-manager.sharedModules = [ inputs.nixvim.homeManagerModules.nixvim ];
-          }
-        ];
-      };
+        home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "backup";
+          home-manager.users.hik = import ./home.nix;
+          home-manager.extraSpecialArgs = {
+            inherit inputs;
+            wallpaper = ./wallpapers/rainbowumbrella.png;
+          };
+          home-manager.sharedModules = [
+            inputs.nixvim.homeModules.nixvim
+            inputs.stylix.homeModules.stylix
+          ];
+        }
+      ];
     };
   };
 }
