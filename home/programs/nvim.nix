@@ -217,6 +217,7 @@
           yamlls.enable = true;
           nixd.enable = true;
           jdtls.enable = true;
+          clangd.enable = true;
         };
       };
 
@@ -291,6 +292,7 @@
             "toml"
             "nix"
             "java"
+            "cpp"
           ];
         };
       };

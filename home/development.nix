@@ -1,14 +1,15 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
-    # Languages for the study plan: Rust, Python, Java, Nix
+    # Languages for the study plan: Rust, Python, Java, C++, Nix
     cargo
     rustc
     clippy
     rustfmt
     rust-analyzer
 
-    (python3.withPackages (ps: with ps; [ pytest ipython ]))
+    # rich draws the neetcode-250 dashboard
+    (python3.withPackages (ps: with ps; [ pytest ipython rich ]))
     pyright
     ruff
     black
@@ -17,6 +18,13 @@
     gradle
     maven
     jdt-language-server
+
+    # C++: gcc is the default compiler; clang-tools brings clangd and
+    # clang-format. gdb for stepping through crashes.
+    gcc
+    clang-tools
+    cmake
+    gdb
 
     nixd
     nixfmt
