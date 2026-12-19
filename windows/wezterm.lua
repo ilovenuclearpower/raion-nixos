@@ -54,17 +54,51 @@ config.colors = {
 }
 
 -- ---------------------------------------------------------------- window
--- A diagonal violet-to-midnight gradient behind slightly translucent glass.
--- nvim is themed with a transparent background, so the gradient shows there too.
-config.window_background_gradient = {
-  orientation = { Linear = { angle = -35.0 } },
-  colors = { "#12032d", c.void, "#071433", "#1a0533" },
-  interpolation = "CatmullRom",
-  blend = "Oklab",
-  noise = 48,
+-- Background: your raion wallpaper (the rainy neon street), pre-blurred and
+-- darkened into wallpapers/terminal-bg.jpg so text stays readable, under a
+-- violet veil. If the image can't be found (say you copied only this file),
+-- it falls back to a gradient behind frosted acrylic glass.
+local function exists(path)
+  local f = io.open(path, "rb")
+  if f then f:close() return true end
+  return false
+end
+
+local here = (debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])") or "")
+local candidates = {
+  here:gsub("windows[/\\]$", "") .. "wallpapers/terminal-bg.jpg",  -- running from the repo
+  wezterm.config_dir .. "/terminal-bg.jpg",                         -- copied next to .wezterm.lua
 }
-config.window_background_opacity = 0.90
-config.win32_system_backdrop = "Acrylic"
+local bg_image
+for _, path in ipairs(candidates) do
+  if exists(path) then bg_image = path break end
+end
+
+if bg_image then
+  config.background = {
+    {
+      source = { File = bg_image },
+      width = "Cover",
+      height = "Cover",
+      horizontal_align = "Center",
+      vertical_align = "Middle",
+      hsb = { brightness = 0.9, saturation = 1.0, hue = 1.0 },
+    },
+    -- The veil: raise opacity to calm the image down, lower it to see more city.
+    { source = { Color = c.void }, width = "100%", height = "100%", opacity = 0.5 },
+  }
+else
+  config.window_background_gradient = {
+    orientation = { Linear = { angle = -35.0 } },
+    colors = { "#12032d", c.void, "#071433", "#1a0533" },
+    interpolation = "CatmullRom",
+    blend = "Oklab",
+    noise = 48,
+  }
+  config.window_background_opacity = 0.90
+  config.win32_system_backdrop = "Acrylic"
+end
+
 config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
 config.integrated_title_button_style = "Windows"
 config.integrated_title_button_color = c.cyan
