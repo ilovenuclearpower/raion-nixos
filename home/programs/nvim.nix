@@ -29,6 +29,12 @@
       clipboard = "unnamedplus";
     };
     
+    # Stylix's transparentBackground.main only clears `Normal`. The base16
+    # colorscheme also paints `NormalNC` (non-current windows) with base00,
+    # so the window you leave turned solid blue. Clear it too, so every
+    # window shows the WezTerm background.
+    highlightOverride.NormalNC = { bg = "none"; ctermbg = "none"; };
+
     # LazyVim-style key mappings
     globals.mapleader = " ";  # Space as leader key
     globals.maplocalleader = "\\";  # Backslash as local leader
