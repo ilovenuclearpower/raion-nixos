@@ -319,6 +319,15 @@
       
       -- Disable Mason since we use Nix for LSP servers
       vim.g.lazyvim_picker = "fzf"
+
+      -- neet.nvim: NeetCode harness panel + keys (<leader>n). Loaded straight
+      -- from the practice repo, so `git pull` there updates it, no rebuild.
+      local neet_dir = vim.fn.expand("~/neetcode-250/nvim")
+      if vim.fn.isdirectory(neet_dir) == 1 then
+        vim.opt.rtp:append(neet_dir)
+        vim.cmd("runtime plugin/neet.lua")
+        require("neet").setup({ root = "~/neetcode-250" })
+      end
     '';
   };
   
